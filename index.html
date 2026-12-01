@@ -3,6 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <meta name="theme-color" content="#059669">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FamilyCart">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
     <meta name="theme-color" content="#059669">
     <title>FamilyCart — Permanent Shared Grocery List</title>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -167,5 +172,13 @@ $("profile-button").addEventListener("click",()=>{$("name-input").value=userName
 async function copyListLink(){const link=location.origin+location.pathname;try{await navigator.clipboard.writeText(link);toast("Shared list link copied");}catch{const t=document.createElement("textarea");t.value=link;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();toast("Shared list link copied");}}
 $("share-button").addEventListener("click",copyListLink);$("copy-link").addEventListener("click",copyListLink);document.querySelectorAll(".close").forEach(b=>b.addEventListener("click",()=>hideModal("profile-modal")));$("profile-modal").addEventListener("click",e=>{if(e.target.id==="profile-modal")hideModal("profile-modal");});updateProfile();init().catch(err=>{console.error(err);setStatus("Connection failed");$("loading").innerHTML=`<div class="font-bold text-rose-700">Could not connect</div><p class="mt-2 text-sm">${escapeHTML(err.message||"Unknown error")}</p><p class="mt-2 text-xs text-slate-500">Check your Supabase URL/key and run the new single-list SQL setup.</p>`;});
 </script>
+    <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch(error => console.error("FamilyCart service worker registration failed:", error));
+  });
+}
+    </script>
   </body>
 </html>
