@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#059669">
+<title>FamilyCart — Shared Grocery List</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body{font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+  .item-enter{animation:enter .18s ease-out}
+  @keyframes enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  .custom-scrollbar::-webkit-scrollbar{width:6px}
+  .custom-scrollbar::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:20px}
+  button:disabled{opacity:.55;cursor:not-allowed}
+</style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+<header class="sticky top-0 z-20 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
+  <div class="mx-auto flex h-16 max-w-3xl items-center justify-between gap-3 px-4">
+    <div class="flex items-center gap-2.5">
+      <div class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-600 text-white shadow-sm">
+        <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h2l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 7H5"/></svg>
+      </div>
+      <div><div class="text-lg font-extrabold tracking-tight text-slate-900">FamilyCart</div><div id="connection-status" class="flex items-center gap-1 text-[11px] font-semibold text-amber-600"><span class="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400"></span> Connecting…</div></div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="profile-button" class="flex items-center gap-2 rounded-full bg-slate-100 px-3 py-2 text-xs font-semibold hover:bg-slate-200"><span id="avatar" class="grid h-5 w-5 place-items-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-800">?</span><span id="profile-name" class="max-w-20 truncate">Set name</span></button>
+      <button id="room-button" class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100">Family Room</button>
+    </div>
+  </div>
+</header>
+
+<main class="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6">
+  <section class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:p-5">
+    <div class="min-w-0">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Active room code</span>
+        <button id="copy-code" class="rounded-md bg-slate-100 px-2.5 py-1 font-mono text-xs font-extrabold tracking-wider hover:bg-slate-200">Not connected ⧉</button>
+      </div>
+      <p id="room-subtitle" class="mt-1 text-sm text-slate-500">Create a room or join your family's room.</p>
+    </div>
+    <div class="flex shrink-0 items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 px-4 py-2.5">
+      <div class="text-right"><div class="text-xs font-medium text-slate-500">Purchased</div><div class="font-bold text-slate-900"><span id="checked-count">0</span> <span class="font-normal text-slate-400">/ <span id="total-count">0</span></span></div></div>
+      <div class="relative grid h-11 w-11 place-items-center">
+        <svg viewBox="0 0 36 36" class="h-11 w-11 -rotate-90"><path d="M18 2.1a15.9 15.9 0 1 1 0 31.8 15.9 15.9 0 1 1 0-31.8" fill="none" stroke="#e2e8f0" stroke-width="3.5"/><path id="progress-ring" d="M18 2.1a15.9 15.9 0 1 1 0 31.8 15.9 15.9 0 1 1 0-31.8" fill="none" stroke="#10b981" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 100"/></svg>
+        <span id="percent" class="absolute text-[10px] font-extrabold">0%</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <form id="add-form" class="flex flex-col gap-2.5">
+      <input id="item-name" required maxlength="100" autocomplete="off" placeholder="Add grocery item (e.g. Milk, Apples, Rice)…" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10">
+      <div class="flex flex-wrap gap-2">
+        <input id="item-qty" maxlength="40" placeholder="Quantity (e.g. 2 L)" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-emerald-500 focus:bg-white">
+        <select id="item-category" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-emerald-500">
+          <option>Produce</option><option>Dairy & Eggs</option><option>Pantry</option><option>Bakery</option><option>Meat & Fish</option><option>Household</option><option selected>Other</option>
+        </select>
+        <button id="add-button" class="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700">＋ Add item</button>
+      </div>
+    </form>
+  </section>
+
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex gap-1 rounded-xl bg-slate-200/70 p-1 text-xs font-bold">
+      <button data-filter="all" class="filter rounded-lg bg-white px-3 py-2 text-slate-900 shadow-sm">All</button>
+      <button data-filter="pending" class="filter rounded-lg px-3 py-2 text-slate-600">To Buy</button>
+      <button data-filter="purchased" class="filter rounded-lg px-3 py-2 text-slate-600">Purchased</button>
+    </div>
+    <button id="clear-purchased" class="hidden rounded-lg px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50">Clear purchased</button>
+  </div>
+
+  <section id="list" class="flex flex-col gap-2.5 pb-12">
+    <div id="loading" class="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">Connecting to your shared list…</div>
+    <div id="empty" class="hidden rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+      <div class="mb-3 text-3xl">🧺</div><h2 class="font-bold text-slate-900">Your cart is empty</h2><p class="mx-auto mt-1 max-w-xs text-sm text-slate-500">Add your first grocery item or invite family members to this room.</p>
+    </div>
+    <div id="items" class="flex flex-col gap-2.5"></div>
+  </section>
+</main>
+
+<div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-3 rounded-full bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white opacity-0 shadow-lg transition">Done</div>
+
+<!-- Room dialog -->
+<div id="room-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm">
+ <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+  <div class="mb-3 flex items-center justify-between"><h2 class="text-lg font-extrabold">Family Shopping Room</h2><button class="close text-2xl text-slate-400">×</button></div>
+  <p class="mb-4 text-sm text-slate-500">Share your room code or invitation link. Anyone with the code can access this shared list.</p>
+  <div class="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+   <label class="mb-1.5 block text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">Your current room code</label>
+   <div class="flex gap-2"><input id="modal-code" readonly class="min-w-0 flex-1 rounded-lg border border-emerald-200 bg-white px-3 py-2 font-mono font-extrabold tracking-wider"><button id="modal-copy" class="rounded-lg bg-emerald-600 px-3 text-xs font-bold text-white">Copy</button></div>
+   <button id="share-link" class="mt-2.5 w-full rounded-lg border border-emerald-200 bg-white px-3 py-2.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100">Copy invitation link</button>
+  </div>
+  <div class="border-t border-slate-100 pt-4">
+   <label class="mb-1.5 block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Join another family list</label>
+   <form id="join-form" class="flex gap-2"><input id="join-code" required maxlength="20" placeholder="FAM-XXXXXXXXXXXX" class="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-sm uppercase outline-none focus:border-emerald-500"><button class="rounded-lg bg-slate-900 px-4 text-xs font-bold text-white">Join</button></form>
+   <button id="new-room" class="mt-4 text-xs font-semibold text-slate-500 underline underline-offset-2 hover:text-emerald-700">＋ Create a new empty list</button>
+  </div>
+ </div>
+</div>
+
+<!-- Profile dialog -->
+<div id="profile-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm">
+ <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
+  <div class="mb-3 flex items-center justify-between"><h2 class="text-lg font-extrabold">Who's shopping?</h2><button class="close text-2xl text-slate-400">×</button></div>
+  <p class="mb-4 text-xs text-slate-500">Your name appears next to items you add or purchase.</p>
+  <form id="profile-form" class="flex flex-col gap-3"><input id="name-input" required maxlength="24" placeholder="e.g. Mom, Dad, Alex" class="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none focus:border-emerald-500"><button class="rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white hover:bg-emerald-700">Save name</button></form>
+ </div>
+</div>
+
+<!-- Confirm clear dialog -->
+<div id="clear-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm">
+ <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl"><h2 class="font-extrabold">Clear purchased items?</h2><p class="my-2 mb-5 text-sm text-slate-500">This removes all purchased items from the shared family list.</p><div class="flex justify-end gap-2"><button class="close rounded-lg px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100">Cancel</button><button id="confirm-clear" class="rounded-lg bg-rose-600 px-4 py-2 text-xs font-bold text-white">Yes, clear</button></div></div>
+</div>
+
+<script>
+/* =========================================================
+   FAMILY CART CONFIGURATION
+   Replace these two values with your Supabase project values.
+   Use the Project URL and the publishable (or legacy anon) key.
+   NEVER put a service_role / secret key in this file.
+   ========================================================= */
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_PUBLISHABLE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+const $ = (id) => document.getElementById(id);
+const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const categories = {
+  "Produce":"🥬","Dairy & Eggs":"🥛","Pantry":"🥫","Bakery":"🥖",
+  "Meat & Fish":"🥩","Household":"🧼","Other":"🛒"
+};
+let supabaseClient, currentUser, roomId = null, roomCode = "", items = [], filter = "all", channel = null;
+let userName = localStorage.getItem("familycart_name") || "";
+
+function toast(message) {
+  const el = $("toast"); el.textContent = message;
+  el.classList.remove("opacity-0","translate-y-3");
+  clearTimeout(toast.timer); toast.timer = setTimeout(()=>el.classList.add("opacity-0","translate-y-3"),2200);
+}
+function setStatus(message, good=false) {
+  $("connection-status").innerHTML = `<span class="h-1.5 w-1.5 rounded-full ${good?"bg-emerald-500":"bg-amber-400"}"></span>${escapeHTML(message)}`;
+  $("connection-status").className = `flex items-center gap-1 text-[11px] font-semibold ${good?"text-emerald-600":"text-amber-600"}`;
+}
+function showModal(id) { $(id).classList.remove("hidden"); $(id).classList.add("flex"); }
+function hideModal(id) { $(id).classList.add("hidden"); $(id).classList.remove("flex"); }
+function updateProfile() {
+  $("profile-name").textContent = userName || "Set name";
+  $("avatar").textContent = userName ? userName.trim().charAt(0).toUpperCase() : "?";
+}
+function updateRoomUI() {
+  $("copy-code").innerHTML = roomCode ? `${escapeHTML(roomCode)} ⧉` : "No room ⧉";
+  $("modal-code").value = roomCode || "";
+  $("room-subtitle").textContent = roomCode ? "Share this code or invitation link with your family." : "Create a room or join your family's room.";
+}
+function render() {
+  const purchased = items.filter(x=>x.is_purchased).length;
+  const total = items.length, pct = total ? Math.round(purchased/total*100) : 0;
+  $("checked-count").textContent = purchased; $("total-count").textContent = total;
+  $("percent").textContent = pct+"%"; $("progress-ring").setAttribute("stroke-dasharray",`${pct} 100`);
+  $("clear-purchased").classList.toggle("hidden",purchased===0);
+  document.querySelectorAll(".filter").forEach(b=>{
+    const active = b.dataset.filter===filter;
+    b.className = `filter rounded-lg px-3 py-2 ${active?"bg-white text-slate-900 shadow-sm":"text-slate-600 hover:text-slate-900"}`;
+  });
+  const shown = items.filter(x=>filter==="all" || (filter==="pending"&&!x.is_purchased) || (filter==="purchased"&&x.is_purchased));
+  $("loading").classList.add("hidden");
+  $("empty").classList.toggle("hidden",shown.length!==0);
+  $("items").innerHTML = shown.map(item=>`
+    <article class="item-enter flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm ${item.is_purchased?"opacity-70":""}">
+      <button data-action="toggle" data-id="${item.id}" aria-label="Mark ${escapeHTML(item.name)} ${item.is_purchased?"not purchased":"purchased"}" class="grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 ${item.is_purchased?"border-emerald-600 bg-emerald-600 text-white":"border-slate-300 text-transparent hover:border-emerald-500"}">${item.is_purchased?"✓":"✓"}</button>
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-2"><span class="break-words text-sm font-bold ${item.is_purchased?"text-slate-400 line-through":"text-slate-800"}">${escapeHTML(item.name)}</span>${item.quantity?`<span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500">${escapeHTML(item.quantity)}</span>`:""}</div>
+        <div class="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-400"><span>${categories[item.category]||"🛒"} ${escapeHTML(item.category||"Other")}</span><span>·</span><span>${item.is_purchased?`Picked by ${escapeHTML(item.purchased_by||"Family")}`:`Added by ${escapeHTML(item.added_by||"Family")}`}</span></div>
+      </div>
+      <button data-action="delete" data-id="${item.id}" aria-label="Delete ${escapeHTML(item.name)}" class="rounded-lg p-2 text-slate-300 hover:bg-rose-50 hover:text-rose-600">✕</button>
+    </article>`).join("");
+}
+async function ensureRoomSubscription() {
+  if(channel) { await supabaseClient.removeChannel(channel); channel=null; }
+  if(!roomId) return;
+  channel = supabaseClient.channel("familycart-room-"+roomId)
+    .on("postgres_changes",{event:"*",schema:"public",table:"items",filter:`room_id=eq.${roomId}`},()=>loadItems(false))
+    .subscribe(status=>{
+      if(status==="SUBSCRIBED") setStatus("Live and synced",true);
+      else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT") setStatus("Reconnecting…");
+    });
+}
+async function loadItems(showLoading=true) {
+  if(!roomId) return;
+  if(showLoading) $("loading").classList.remove("hidden");
+  const {data,error}=await supabaseClient.from("items").select("*").eq("room_id",roomId).order("created_at",{ascending:true});
+  if(error){console.error(error);setStatus("Sync error");toast(error.message);$("loading").classList.add("hidden");return;}
+  items=data||[];render();
+}
+async function activateRoom(id,code) {
+  roomId=id;roomCode=code;localStorage.setItem("familycart_room_code",code);
+  updateRoomUI();await ensureRoomSubscription();await loadItems();
+  hideModal("room-modal");
+}
+async function createRoom() {
+  const {data,error}=await supabaseClient.rpc("create_room",{p_name:"Family"});
+  if(error) throw error;
+  const row=Array.isArray(data)?data[0]:data;
+  if(!row?.room_id||!row?.room_code) throw new Error("Room created but no room details were returned.");
+  await activateRoom(row.room_id,row.room_code);toast("New family room created");
+}
+async function joinRoom(code) {
+  const {data,error}=await supabaseClient.rpc("join_room",{p_code:code.trim().toUpperCase()});
+  if(error) throw error;
+  const row=Array.isArray(data)?data[0]:data;
+  if(!row?.room_id||!row?.room_code) throw new Error("Room not found. Check the code and try again.");
+  await activateRoom(row.room_id,row.room_code);toast("Joined family room");
+}
+async function init() {
+  if(!window.supabase) throw new Error("Supabase library did not load. Check your internet connection.");
+  if(SUPABASE_URL.includes("YOUR_")||SUPABASE_PUBLISHABLE_KEY.includes("YOUR_")) {
+    $("loading").innerHTML='<div class="font-bold text-slate-800">One-time setup required</div><p class="mt-2">Add your Supabase Project URL and publishable key in the configuration section of index.html, then reload this page.</p>';
+    setStatus("Setup required");return;
+  }
+  supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+  const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+  if(sessionError) throw sessionError;
+  if(!sessionData.session) {
+    const {error}=await supabaseClient.auth.signInAnonymously();
+    if(error) throw error;
+  }
+  const {data:userData,error:userError}=await supabaseClient.auth.getUser();
+  if(userError) throw userError;currentUser=userData.user;
+  setStatus("Connected",true);
+  const params=new URLSearchParams(location.search), invitedCode=params.get("room");
+  const savedCode=localStorage.getItem("familycart_room_code");
+  if(invitedCode) { await joinRoom(invitedCode); history.replaceState({}, "", location.pathname); }
+  else if(savedCode) {
+    try { await joinRoom(savedCode); }
+    catch(e) { console.warn("Saved room could not be rejoined:",e); localStorage.removeItem("familycart_room_code"); await createRoom(); }
+  } else await createRoom();
+  if(!userName){$("name-input").value="";showModal("profile-modal");}
+}
+$("add-form").addEventListener("submit",async e=>{
+  e.preventDefault();if(!roomId){toast("Create or join a room first");return;}
+  const name=$("item-name").value.trim();if(!name)return;
+  $("add-button").disabled=true;
+  const {error}=await supabaseClient.from("items").insert({room_id:roomId,name,quantity:$("item-qty").value.trim(),category:$("item-category").value,added_by:userName||"Family Member"});
+  $("add-button").disabled=false;
+  if(error){toast(error.message);return;}
+  $("item-name").value="";$("item-qty").value="";$("item-name").focus();
+});
+$("items").addEventListener("click",async e=>{
+  const btn=e.target.closest("button[data-action]");if(!btn)return;
+  const item=items.find(x=>x.id===btn.dataset.id);if(!item)return;
+  let result;
+  if(btn.dataset.action==="toggle") result=await supabaseClient.from("items").update({is_purchased:!item.is_purchased,purchased_by:!item.is_purchased?(userName||"Family Member"):null}).eq("id",item.id).eq("room_id",roomId);
+  if(btn.dataset.action==="delete") result=await supabaseClient.from("items").delete().eq("id",item.id).eq("room_id",roomId);
+  if(result?.error)toast(result.error.message);
+});
+document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.filter;render();}));
+$("clear-purchased").addEventListener("click",()=>showModal("clear-modal"));
+$("confirm-clear").addEventListener("click",async()=>{
+  const {error}=await supabaseClient.from("items").delete().eq("room_id",roomId).eq("is_purchased",true);
+  if(error)toast(error.message);else toast("Purchased items cleared");
+  hideModal("clear-modal");
+});
+$("profile-button").addEventListener("click",()=>{$("name-input").value=userName;showModal("profile-modal");});
+$("profile-form").addEventListener("submit",e=>{
+  e.preventDefault();userName=$("name-input").value.trim();if(!userName)return;
+  localStorage.setItem("familycart_name",userName);updateProfile();hideModal("profile-modal");toast("Name saved");
+});
+$("room-button").addEventListener("click",()=>showModal("room-modal"));
+$("join-form").addEventListener("submit",async e=>{
+  e.preventDefault();const code=$("join-code").value.trim();if(!code)return;
+  try{await joinRoom(code);$("join-code").value="";}catch(err){toast(err.message||"Could not join room");}
+});
+$("new-room").addEventListener("click",async()=>{try{await createRoom();}catch(err){toast(err.message||"Could not create room");}});
+async function copyText(text) {
+  try{await navigator.clipboard.writeText(text);toast("Copied to clipboard");}
+  catch{const t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();toast("Copied");}
+}
+$("copy-code").addEventListener("click",()=>roomCode&&copyText(roomCode));
+$("modal-copy").addEventListener("click",()=>roomCode&&copyText(roomCode));
+$("share-link").addEventListener("click",()=>roomCode&&copyText(`${location.origin}${location.pathname}?room=${encodeURIComponent(roomCode)}`));
+document.querySelectorAll(".close").forEach(b=>b.addEventListener("click",()=>["room-modal","profile-modal","clear-modal"].forEach(hideModal)));
+["room-modal","profile-modal","clear-modal"].forEach(id=>$(id).addEventListener("click",e=>{if(e.target.id===id)hideModal(id);}));
+updateProfile();updateRoomUI();
+init().catch(err=>{
+  console.error(err);setStatus("Connection failed");
+  $("loading").innerHTML=`<div class="font-bold text-rose-700">Could not connect</div><p class="mt-2 text-sm">${escapeHTML(err.message||"Unknown error")}</p><p class="mt-2 text-xs text-slate-500">Check your Supabase URL/key, anonymous sign-ins, and setup SQL.</p>`;
+});
+</script>
+</body>
+</html>
