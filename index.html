@@ -3,12 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="manifest" href="./manifest.webmanifest">
     <meta name="theme-color" content="#059669">
+    <link rel="manifest" href="./manifest.webmanifest">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FamilyCart">
     <link rel="apple-touch-icon" href="./icons/icon-192.png">
-    <meta name="theme-color" content="#059669">
     <title>FamilyCart — Permanent Shared Grocery List</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -16,71 +15,109 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-  body{font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-  .item-enter{animation:enter .18s ease-out}
-  @keyframes enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-  .custom-scrollbar::-webkit-scrollbar{width:6px}
-  .custom-scrollbar::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:20px}
-  button:disabled{opacity:.55;cursor:not-allowed}
-</style>
+      body {
+        font-family: Inter, system-ui, sans-serif;
+        -webkit-tap-highlight-color: transparent
+      }
+
+      .item-enter {
+        animation: enter .18s ease-out
+      }
+
+      @keyframes enter {
+        from {
+          opacity: 0;
+          transform: translateY(6px)
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0)
+        }
+      }
+
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 6px
+      }
+
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 20px
+      }
+
+      button:disabled {
+        opacity: .55;
+        cursor: not-allowed
+      }
+    </style>
   </head>
   <body class="min-h-screen bg-slate-50 text-slate-800">
     <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
       <div class="mx-auto flex h-16 max-w-3xl items-center justify-between gap-3 px-4">
         <div class="flex items-center gap-2.5">
           <div class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-600 text-white shadow-sm">
-            <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="8" cy="21" r="1"/>
-              <circle cx="19" cy="21" r="1"/>
-              <path d="M2 2h2l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 7H5"/>
+            <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="8" cy="21" r="1" />
+              <circle cx="19" cy="21" r="1" />
+              <path d="M2 2h2l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 7H5" />
             </svg>
           </div>
           <div>
             <div class="text-lg font-extrabold tracking-tight text-slate-900">FamilyCart</div>
-            <div id="connection-status" class="flex items-center gap-1 text-[11px] font-semibold text-amber-600">
-              <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400">
-              </span> Connecting…</div>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button id="profile-button" class="flex items-center gap-2 rounded-full bg-slate-100 px-3 py-2 text-xs font-semibold hover:bg-slate-200">
-              <span id="avatar" class="grid h-5 w-5 place-items-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-800">?</span>
-              <span id="profile-name" class="max-w-20 truncate">Set name</span>
-            </button>
-            <button id="share-button" class="rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-700">Share list</button>
+            <div id="connection-status" class="flex items-center gap-1 text-[11px] font-semibold text-amber-600"><span
+                class="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400"></span> Connecting…</div>
           </div>
         </div>
-      </header>
-      <main class="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6">
-        <section class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:p-5">
-          <div class="min-w-0">
-            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Your permanent shared grocery list</div>
-            <p class="mt-1 text-sm text-slate-500">One list for your household. Share the same website URL with everyone.</p>
-            <button id="copy-link" class="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100">Copy list link</button>
+        <div class="flex items-center gap-2">
+          <button id="profile-button"
+            class="flex items-center gap-2 rounded-full bg-slate-100 px-3 py-2 text-xs font-semibold hover:bg-slate-200"><span
+              id="avatar"
+              class="grid h-5 w-5 place-items-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-800">?</span><span
+              id="profile-name" class="max-w-20 truncate">Set name</span></button>
+          <button id="share-button"
+            class="rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-700">Share
+            list</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6">
+      <section
+        class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:p-5">
+        <div class="min-w-0">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Your permanent shared grocery list
           </div>
-          <div class="flex shrink-0 items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 px-4 py-2.5">
-            <div class="text-right">
-              <div class="text-xs font-medium text-slate-500">Purchased</div>
-              <div class="font-bold text-slate-900">
-                <span id="checked-count">0</span> <span class="font-normal text-slate-400">/ <span id="total-count">0</span>
-              </span>
-            </div>
+          <p class="mt-1 text-sm text-slate-500">One list for your household. Share the same website URL with everyone.
+          </p><button id="copy-link"
+            class="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100">Copy
+            list link</button>
+        </div>
+        <div class="flex shrink-0 items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 px-4 py-2.5">
+          <div class="text-right">
+            <div class="text-xs font-medium text-slate-500">Purchased</div>
+            <div class="font-bold text-slate-900"><span id="checked-count">0</span> <span
+                class="font-normal text-slate-400">/ <span id="total-count">0</span></span></div>
           </div>
-          <div class="relative grid h-11 w-11 place-items-center">
-            <svg viewBox="0 0 36 36" class="h-11 w-11 -rotate-90">
-              <path d="M18 2.1a15.9 15.9 0 1 1 0 31.8 15.9 15.9 0 1 1 0-31.8" fill="none" stroke="#e2e8f0" stroke-width="3.5"/>
-              <path id="progress-ring" d="M18 2.1a15.9 15.9 0 1 1 0 31.8 15.9 15.9 0 1 1 0-31.8" fill="none" stroke="#10b981" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 100"/>
-            </svg>
-            <span id="percent" class="absolute text-[10px] font-extrabold">0%</span>
-          </div>
+          <div class="relative grid h-11 w-11 place-items-center"><svg viewBox="0 0 36 36" class="h-11 w-11 -rotate-90">
+              <path d="M18 2.1a15.9 15.9 0 1 1 0 31.8 15.9 15.9 0 1 1 0-31.8" fill="none" stroke="#e2e8f0"
+                stroke-width="3.5" />
+              <path id="progress-ring" d="M18 2.1a15.9 15.9 0 1 1 0 31.8 15.9 15.9 0 1 1 0-31.8" fill="none"
+                stroke="#10b981" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 100" />
+            </svg><span id="percent" class="absolute text-[10px] font-extrabold">0%</span></div>
         </div>
       </section>
+
       <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <form id="add-form" class="flex flex-col gap-2.5">
-          <input id="item-name" required maxlength="100" autocomplete="off" placeholder="Add grocery item (e.g. Aata, Doodh, Aloo, Dal)…" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10">
+          <input id="item-name" required maxlength="100" autocomplete="off"
+            placeholder="Add grocery item (e.g. Aata, Doodh, Aloo, Dal)…"
+            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10">
           <div class="flex flex-wrap gap-2">
-            <input id="item-qty" maxlength="40" placeholder="Quantity (e.g. 2 L)" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-emerald-500 focus:bg-white">
-            <select id="item-category" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-emerald-500">
+            <input id="item-qty" maxlength="40" placeholder="Quantity (e.g. 2 L)"
+              class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-emerald-500 focus:bg-white">
+            <select id="item-category"
+              class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-emerald-500">
               <option>Fruits & Vegetables</option>
               <option>Dairy & Paneer</option>
               <option selected>Atta, Rice & Dal</option>
@@ -94,91 +131,539 @@
               <option>Pooja & Miscellaneous</option>
               <option>Other</option>
             </select>
-            <button id="add-button" class="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700">＋ Add item</button>
+            <button id="add-button"
+              class="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700">＋
+              Add item</button>
           </div>
         </form>
       </section>
+
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex gap-1 rounded-xl bg-slate-200/70 p-1 text-xs font-bold">
           <button data-filter="all" class="filter rounded-lg bg-white px-3 py-2 text-slate-900 shadow-sm">All</button>
           <button data-filter="pending" class="filter rounded-lg px-3 py-2 text-slate-600">To Buy</button>
           <button data-filter="purchased" class="filter rounded-lg px-3 py-2 text-slate-600">Purchased</button>
         </div>
-        <button id="clear-purchased" class="hidden rounded-lg px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50">Clear purchased</button>
+        <div class="flex flex-wrap gap-2">
+          <button id="manage-categories"
+            class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">＋
+            Categories</button>
+          <button id="reset-month"
+            class="rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-100">↻ New
+            month: uncheck all</button>
+        </div>
       </div>
+
       <section id="list" class="flex flex-col gap-2.5 pb-12">
-        <div id="loading" class="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">Connecting to your shared list…</div>
+        <div id="loading" class="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
+          Connecting to your shared list…</div>
         <div id="empty" class="hidden rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
           <div class="mb-3 text-3xl">🧺</div>
           <h2 class="font-bold text-slate-900">Your cart is empty</h2>
-          <p class="mx-auto mt-1 max-w-xs text-sm text-slate-500">Add your first grocery item to the shared household list.</p>
+          <p class="mx-auto mt-1 max-w-xs text-sm text-slate-500">Add your first grocery item to the shared household
+            list.</p>
         </div>
-        <div id="items" class="flex flex-col gap-2.5">
-        </div>
+        <div id="items" class="flex flex-col gap-2.5"></div>
       </section>
     </main>
-    <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-3 rounded-full bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white opacity-0 shadow-lg transition">Done</div>
-    <!-- Profile dialog -->
-    <div id="profile-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm">
+
+    <!-- Edit item dialog -->
+    <div id="edit-item-modal"
+      class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm">
       <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
-        <div class="mb-3 flex items-center justify-between">
-          <h2 class="text-lg font-extrabold">Who's shopping?</h2>
-          <button class="close text-2xl text-slate-400">×</button>
+        <div class="mb-4 flex items-center justify-between">
+          <h2 class="text-lg font-extrabold">Edit grocery item</h2><button
+            class="close text-2xl text-slate-400">×</button>
         </div>
-        <p class="mb-4 text-xs text-slate-500">Your name appears next to items you add or purchase.</p>
-        <form id="profile-form" class="flex flex-col gap-3">
-          <input id="name-input" required maxlength="24" placeholder="e.g. Mom, Dad, Alex" class="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none focus:border-emerald-500">
-          <button class="rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white hover:bg-emerald-700">Save name</button>
+        <form id="edit-item-form" class="flex flex-col gap-3">
+          <input id="edit-item-id" type="hidden">
+          <input id="edit-item-name" required maxlength="100" placeholder="Item name"
+            class="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm">
+          <input id="edit-item-qty" maxlength="40" placeholder="Quantity"
+            class="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm">
+          <select id="edit-item-category"
+            class="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm"></select>
+          <button class="rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white">Save changes</button>
         </form>
       </div>
     </div>
+
+    <!-- Category manager dialog -->
+    <div id="categories-modal"
+      class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm">
+      <div class="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl">
+        <div class="mb-3 flex items-center justify-between">
+          <h2 class="text-lg font-extrabold">Manage categories</h2><button
+            class="close text-2xl text-slate-400">×</button>
+        </div>
+        <form id="category-form" class="mb-4 flex gap-2">
+          <input id="category-name" required maxlength="40" placeholder="New category name"
+            class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm">
+          <input id="category-emoji" maxlength="4" value="🛒" aria-label="Category emoji"
+            class="w-14 rounded-xl border border-slate-200 bg-slate-50 px-2 py-3 text-center text-sm">
+          <button class="rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white">Add</button>
+        </form>
+        <div id="category-list" class="flex flex-col gap-2"></div>
+        <p class="mt-4 text-xs text-slate-400">Deleting a category moves its items to Other. Editing a category updates
+          the category on existing items too.</p>
+      </div>
+    </div>
+
+    <!-- New month reset confirmation -->
+    <div id="reset-modal"
+      class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm">
+      <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
+        <h2 class="font-extrabold">Start a new month?</h2>
+        <p class="my-3 text-sm text-slate-500">This will uncheck every purchased item and clear its “Bought by” name.
+          Your grocery items and categories will stay in the list.</p>
+        <div class="flex justify-end gap-2"><button
+            class="close rounded-lg px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100">Cancel</button><button
+            id="confirm-reset" class="rounded-lg bg-amber-600 px-4 py-2 text-xs font-bold text-white">Uncheck all
+            items</button></div>
+      </div>
+    </div>
+
+    <div id="toast"
+      class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-3 rounded-full bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white opacity-0 shadow-lg transition">
+      Done</div>
+
+    <!-- Profile dialog -->
+    <div id="profile-modal"
+      class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm">
+      <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
+        <div class="mb-3 flex items-center justify-between">
+          <h2 class="text-lg font-extrabold">Who's shopping?</h2><button
+            class="close text-2xl text-slate-400">×</button>
+        </div>
+        <p class="mb-4 text-xs text-slate-500">Your name appears next to items you add or purchase.</p>
+        <form id="profile-form" class="flex flex-col gap-3"><input id="name-input" required maxlength="24"
+            placeholder="e.g. Mom, Dad, Alex"
+            class="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none focus:border-emerald-500"><button
+            class="rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white hover:bg-emerald-700">Save name</button>
+        </form>
+      </div>
+    </div>
+
     <!-- Confirm clear dialog -->
-    <div id="clear-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm">
+    <div id="clear-modal"
+      class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm">
       <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
         <h2 class="font-extrabold">Clear purchased items?</h2>
         <p class="my-2 mb-5 text-sm text-slate-500">This removes all purchased items from the shared family list.</p>
-        <div class="flex justify-end gap-2">
-          <button class="close rounded-lg px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100">Cancel</button>
-          <button id="confirm-clear" class="rounded-lg bg-rose-600 px-4 py-2 text-xs font-bold text-white">Yes, clear</button>
+        <div class="flex justify-end gap-2"><button
+            class="close rounded-lg px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100">Cancel</button><button
+            id="confirm-clear" class="rounded-lg bg-rose-600 px-4 py-2 text-xs font-bold text-white">Yes, clear</button>
         </div>
       </div>
     </div>
+
     <script>
-// Add your Supabase Project URL and publishable key here.
-const SUPABASE_URL = "https://goqhoqxjwzslhvzxjqoh.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_mntMkxpx-zKNqN1-EllUCA_ei6XVoZ4";
-const $ = id => document.getElementById(id);
-const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const categories = {
-  "Fruits & Vegetables":"🥬","Dairy & Paneer":"🥛","Atta, Rice & Dal":"🌾","Masala & Spices":"🌶️",
-  "Oil, Ghee & Cooking":"🫙","Snacks & Biscuits":"🍪","Tea, Coffee & Drinks":"☕","Breakfast & Bakery":"🍞",
-  "Personal Care":"🧴","Cleaning & Household":"🧹","Pooja & Miscellaneous":"🪔","Other":"🛒"
-};
-let db, items=[], filter="all", channel=null;
-let userName=localStorage.getItem("familycart_name")||"";
-function toast(message){const el=$("toast");el.textContent=message;el.classList.remove("opacity-0","translate-y-3");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.add("opacity-0","translate-y-3"),2200);}
-function setStatus(message,good=false){$("connection-status").innerHTML=`<span class="h-1.5 w-1.5 rounded-full ${good?"bg-emerald-500":"bg-amber-400"}"></span>${escapeHTML(message)}`;$("connection-status").className=`flex items-center gap-1 text-[11px] font-semibold ${good?"text-emerald-600":"text-amber-600"}`;}
-function showModal(id){$(id).classList.remove("hidden");$(id).classList.add("flex");}
-function hideModal(id){$(id).classList.add("hidden");$(id).classList.remove("flex");}
-function updateProfile(){$("profile-name").textContent=userName||"Set name";$("avatar").textContent=userName?userName.trim().charAt(0).toUpperCase():"?";}
-function render(){const purchased=items.filter(x=>x.is_purchased).length,total=items.length,pct=total?Math.round(purchased/total*100):0;$("checked-count").textContent=purchased;$("total-count").textContent=total;$("percent").textContent=pct+"%";$("progress-ring").setAttribute("stroke-dasharray",`${pct} 100`);$("clear-purchased").classList.toggle("hidden",purchased===0);document.querySelectorAll(".filter").forEach(b=>{const active=b.dataset.filter===filter;b.className=`filter rounded-lg px-3 py-2 ${active?"bg-white text-slate-900 shadow-sm":"text-slate-600 hover:text-slate-900"}`;});const shown=items.filter(x=>filter==="all"||(filter==="pending"&&!x.is_purchased)||(filter==="purchased"&&x.is_purchased));$("loading").classList.add("hidden");$("empty").classList.toggle("hidden",shown.length!==0);$("items").innerHTML=shown.map(item=>`<article class="item-enter flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm ${item.is_purchased?"opacity-70":""}"><button data-action="toggle" data-id="${item.id}" aria-label="Toggle purchased" class="grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 ${item.is_purchased?"border-emerald-600 bg-emerald-600 text-white":"border-slate-300 text-transparent hover:border-emerald-500"}">✓</button><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><span class="break-words text-sm font-bold ${item.is_purchased?"text-slate-400 line-through":"text-slate-800"}">${escapeHTML(item.name)}</span>${item.quantity?`<span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500">${escapeHTML(item.quantity)}</span>`:""}</div><div class="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-400"><span>${categories[item.category]||"🛒"} ${escapeHTML(item.category||"Other")}</span><span>·</span><span>${item.is_purchased?`Bought by ${escapeHTML(item.purchased_by||"Family")}`:`Added by ${escapeHTML(item.added_by||"Family")}`}</span></div></div><button data-action="delete" data-id="${item.id}" aria-label="Delete ${escapeHTML(item.name)}" class="rounded-lg p-2 text-slate-300 hover:bg-rose-50 hover:text-rose-600">✕</button></article>`).join("");}
-async function loadItems(){const {data,error}=await db.from("familycart_items").select("*").order("created_at",{ascending:true});if(error){console.error(error);setStatus("Sync error");toast(error.message);return;}items=data||[];render();}
-async function init(){if(!window.supabase)throw Error("Supabase library did not load. Check your internet connection.");if(SUPABASE_URL.includes("YOUR_")||SUPABASE_PUBLISHABLE_KEY.includes("YOUR_")){$("loading").innerHTML="Add your Supabase Project URL and publishable key in index.html, then reload.";setStatus("Setup required");return;}db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);await loadItems();channel=db.channel("familycart-single-shared-list").on("postgres_changes",{event:"*",schema:"public",table:"familycart_items"},loadItems).subscribe(status=>{if(status==="SUBSCRIBED")setStatus("Live and synced",true);else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")setStatus("Reconnecting…");});}
-$("add-form").addEventListener("submit",async e=>{e.preventDefault();const name=$("item-name").value.trim();if(!name)return;$("add-button").disabled=true;const {error}=await db.from("familycart_items").insert({name,quantity:$("item-qty").value.trim(),category:$("item-category").value,added_by:userName||"Family"});$("add-button").disabled=false;if(error){toast(error.message);return;}$("item-name").value="";$("item-qty").value="";$("item-name").focus();});
-$("items").addEventListener("click",async e=>{const btn=e.target.closest("button[data-action]");if(!btn)return;const item=items.find(x=>x.id===btn.dataset.id);if(!item)return;let result;if(btn.dataset.action==="toggle")result=await db.from("familycart_items").update({is_purchased:!item.is_purchased,purchased_by:!item.is_purchased?(userName||"Family"):null}).eq("id",item.id);if(btn.dataset.action==="delete")result=await db.from("familycart_items").delete().eq("id",item.id);if(result?.error)toast(result.error.message);});
-document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.filter;render();}));
-$("clear-purchased").addEventListener("click",()=>showModal("clear-modal"));$("confirm-clear").addEventListener("click",async()=>{const {error}=await db.from("familycart_items").delete().eq("is_purchased",true);if(error)toast(error.message);else toast("Purchased items cleared");hideModal("clear-modal");});
-$("profile-button").addEventListener("click",()=>{$("name-input").value=userName;showModal("profile-modal");});$("profile-form").addEventListener("submit",e=>{e.preventDefault();userName=$("name-input").value.trim();if(!userName)return;localStorage.setItem("familycart_name",userName);updateProfile();hideModal("profile-modal");toast("Name saved");});
-async function copyListLink(){const link=location.origin+location.pathname;try{await navigator.clipboard.writeText(link);toast("Shared list link copied");}catch{const t=document.createElement("textarea");t.value=link;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();toast("Shared list link copied");}}
-$("share-button").addEventListener("click",copyListLink);$("copy-link").addEventListener("click",copyListLink);document.querySelectorAll(".close").forEach(b=>b.addEventListener("click",()=>hideModal("profile-modal")));$("profile-modal").addEventListener("click",e=>{if(e.target.id==="profile-modal")hideModal("profile-modal");});updateProfile();init().catch(err=>{console.error(err);setStatus("Connection failed");$("loading").innerHTML=`<div class="font-bold text-rose-700">Could not connect</div><p class="mt-2 text-sm">${escapeHTML(err.message||"Unknown error")}</p><p class="mt-2 text-xs text-slate-500">Check your Supabase URL/key and run the new single-list SQL setup.</p>`;});
-</script>
+      // Add your Supabase Project URL and publishable key here.
+      const SUPABASE_URL = "https://goqhoqxjwzslhvzxjqoh.supabase.co";
+      const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_mntMkxpx-zKNqN1-EllUCA_ei6XVoZ4";
+      const $ = id => document.getElementById(id);
+      const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      } [c]));
+      let categories = [{
+          name: "Fruits & Vegetables",
+          emoji: "🥬"
+        }, {
+          name: "Dairy & Paneer",
+          emoji: "🥛"
+        },
+        {
+          name: "Atta, Rice & Dal",
+          emoji: "🌾"
+        }, {
+          name: "Masala & Spices",
+          emoji: "🌶️"
+        },
+        {
+          name: "Oil, Ghee & Cooking",
+          emoji: "🫙"
+        }, {
+          name: "Snacks & Biscuits",
+          emoji: "🍪"
+        },
+        {
+          name: "Tea, Coffee & Drinks",
+          emoji: "☕"
+        }, {
+          name: "Breakfast & Bakery",
+          emoji: "🍞"
+        },
+        {
+          name: "Personal Care",
+          emoji: "🧴"
+        }, {
+          name: "Cleaning & Household",
+          emoji: "🧹"
+        },
+        {
+          name: "Pooja & Miscellaneous",
+          emoji: "🪔"
+        }, {
+          name: "Other",
+          emoji: "🛒"
+        }
+      ];
+      let db, items = [],
+        filter = "all",
+        channel = null,
+        editingCategory = null;
+      let userName = localStorage.getItem("familycart_name") || "";
+
+      function toast(message) {
+        const el = $("toast");
+        el.textContent = message;
+        el.classList.remove("opacity-0", "translate-y-3");
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => el.classList.add("opacity-0", "translate-y-3"), 2200);
+      }
+
+      function setStatus(message, good = false) {
+        $("connection-status").innerHTML =
+          `<span class="h-1.5 w-1.5 rounded-full ${good?"bg-emerald-500":"bg-amber-400"}"></span>${escapeHTML(message)}`;
+        $("connection-status").className =
+          `flex items-center gap-1 text-[11px] font-semibold ${good?"text-emerald-600":"text-amber-600"}`;
+      }
+
+      function showModal(id) {
+        $(id).classList.remove("hidden");
+        $(id).classList.add("flex");
+      }
+
+      function hideModal(id) {
+        $(id).classList.add("hidden");
+        $(id).classList.remove("flex");
+      }
+
+      function updateProfile() {
+        $("profile-name").textContent = userName || "Set name";
+        $("avatar").textContent = userName ? userName.trim().charAt(0).toUpperCase() : "?";
+      }
+
+      function render() {
+        const purchased = items.filter(x => x.is_purchased).length,
+          total = items.length,
+          pct = total ? Math.round(purchased / total * 100) : 0;
+        $("checked-count").textContent = purchased;
+        $("total-count").textContent = total;
+        $("percent").textContent = pct + "%";
+        $("progress-ring").setAttribute("stroke-dasharray", `${pct} 100`);
+        document.querySelectorAll(".filter").forEach(b => {
+          const active = b.dataset.filter === filter;
+          b.className =
+            `filter rounded-lg px-3 py-2 ${active?"bg-white text-slate-900 shadow-sm":"text-slate-600 hover:text-slate-900"}`;
+        });
+        const shown = items.filter(x => filter === "all" || (filter === "pending" && !x.is_purchased) || (filter ===
+          "purchased" && x.is_purchased));
+        $("loading").classList.add("hidden");
+        $("empty").classList.toggle("hidden", shown.length !== 0);
+        const names = [...new Set([...categories.map(c => c.name), ...shown.map(x => x.category || "Other")])];
+        const groups = names.map(name => ({
+          name,
+          rows: shown.filter(x => (x.category || "Other") === name)
+        })).filter(g => g.rows.length);
+        $("items").innerHTML = groups.map(group => `
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div class="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-3">
+        <h2 class="text-sm font-extrabold text-slate-800">${categories.find(c=>c.name===group.name)?.emoji||"🛒"} ${escapeHTML(group.name)}</h2>
+        <span class="rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-slate-500">${group.rows.length} item${group.rows.length===1?"":"s"}</span>
+      </div>
+      <div class="divide-y divide-slate-100">${group.rows.map(item=>`
+        <article class="item-enter flex items-center gap-3 p-3.5 ${item.is_purchased?"opacity-70":""}">
+          <button data-action="toggle" data-id="${item.id}" aria-label="Toggle purchased" class="grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 ${item.is_purchased?"border-emerald-600 bg-emerald-600 text-white":"border-slate-300 text-transparent hover:border-emerald-500"}">✓</button>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="break-words text-sm font-bold ${item.is_purchased?"text-slate-400 line-through":"text-slate-800"}">${escapeHTML(item.name)}</span>
+              ${item.quantity?`<span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500">${escapeHTML(item.quantity)}</span>`:""}
+            </div>
+            <div class="mt-1 text-[11px] text-slate-400">${item.is_purchased?`Bought by ${escapeHTML(item.purchased_by||"Family")}`:`Added by ${escapeHTML(item.added_by||"Family")}`}</div>
+          </div>
+          <button data-action="edit" data-id="${item.id}" aria-label="Edit ${escapeHTML(item.name)}" class="rounded-lg p-2 text-slate-400 hover:bg-emerald-50 hover:text-emerald-700">✎</button>
+          <button data-action="delete" data-id="${item.id}" aria-label="Delete ${escapeHTML(item.name)}" class="rounded-lg p-2 text-slate-300 hover:bg-rose-50 hover:text-rose-600">✕</button>
+        </article>`).join("")}</div>
+    </section>`).join("");
+      }
+
+      function refreshCategorySelects() {
+        const options = categories.map(c =>
+          `<option value="${escapeHTML(c.name)}">${c.emoji||"🛒"} ${escapeHTML(c.name)}</option>`).join("");
+        $("item-category").innerHTML = options;
+        $("edit-item-category").innerHTML = options;
+      }
+
+      function renderCategoryManager() {
+        $("category-list").innerHTML = categories.map(c => `<div class="flex items-center gap-2 rounded-xl border border-slate-100 p-2">
+    <span class="text-lg">${c.emoji||"🛒"}</span><span class="min-w-0 flex-1 truncate text-sm font-semibold">${escapeHTML(c.name)}</span>
+    <button data-cat-action="edit" data-id="${c.id}" class="rounded-lg px-2.5 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-50">Edit</button>
+    ${c.name!=="Other"?`<button data-cat-action="delete" data-id="${c.id}" class="rounded-lg px-2.5 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50">Delete</button>`:""}
+  </div>`).join("");
+      }
+      async function loadCategories() {
+        const {
+          data,
+          error
+        } = await db.from("familycart_categories").select("*").order("sort_order", {
+          ascending: true
+        }).order("name", {
+          ascending: true
+        });
+        if (error) {
+          console.error("Category load:", error);
+          toast("Category setup missing. Run the updated SQL script.");
+          return;
+        }
+        if (data && data.length) categories = data;
+        refreshCategorySelects();
+        renderCategoryManager();
+        render();
+      }
+      async function loadItems() {
+        const {
+          data,
+          error
+        } = await db.from("familycart_items").select("*").order("created_at", {
+          ascending: true
+        });
+        if (error) {
+          console.error(error);
+          setStatus("Sync error");
+          toast(error.message);
+          return;
+        }
+        items = data || [];
+        render();
+      }
+      async function init() {
+        if (!window.supabase) throw Error("Supabase library did not load. Check your internet connection.");
+        if (SUPABASE_URL.includes("YOUR_") || SUPABASE_PUBLISHABLE_KEY.includes("YOUR_")) {
+          $("loading").innerHTML = "Add your Supabase Project URL and publishable key in index.html, then reload.";
+          setStatus("Setup required");
+          return;
+        }
+        db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+        await loadCategories();
+        await loadItems();
+        channel = db.channel("familycart-single-shared-list")
+          .on("postgres_changes", {
+            event: "*",
+            schema: "public",
+            table: "familycart_items"
+          }, loadItems)
+          .on("postgres_changes", {
+            event: "*",
+            schema: "public",
+            table: "familycart_categories"
+          }, loadCategories)
+          .subscribe(status => {
+            if (status === "SUBSCRIBED") setStatus("Live and synced", true);
+            else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") setStatus("Reconnecting…");
+          });
+      }
+      $("add-form").addEventListener("submit", async e => {
+        e.preventDefault();
+        const name = $("item-name").value.trim();
+        if (!name) return;
+        $("add-button").disabled = true;
+        const {
+          error
+        } = await db.from("familycart_items").insert({
+          name,
+          quantity: $("item-qty").value.trim(),
+          category: $("item-category").value,
+          added_by: userName || "Family"
+        });
+        $("add-button").disabled = false;
+        if (error) {
+          toast(error.message);
+          return;
+        }
+        $("item-name").value = "";
+        $("item-qty").value = "";
+        $("item-name").focus();
+      });
+      $("items").addEventListener("click", async e => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const item = items.find(x => x.id === btn.dataset.id);
+        if (!item) return;
+        if (btn.dataset.action === "edit") {
+          $("edit-item-id").value = item.id;
+          $("edit-item-name").value = item.name;
+          $("edit-item-qty").value = item.quantity || "";
+          $("edit-item-category").value = item.category || "Other";
+          showModal("edit-item-modal");
+          return;
+        }
+        let result;
+        if (btn.dataset.action === "toggle") result = await db.from("familycart_items").update({
+          is_purchased: !item.is_purchased,
+          purchased_by: !item.is_purchased ? (userName || "Family") : null
+        }).eq("id", item.id);
+        if (btn.dataset.action === "delete") result = await db.from("familycart_items").delete().eq("id", item
+        .id);
+        if (result?.error) toast(result.error.message);
+      });
+      $("edit-item-form").addEventListener("submit", async e => {
+        e.preventDefault();
+        const id = $("edit-item-id").value;
+        const {
+          error
+        } = await db.from("familycart_items").update({
+          name: $("edit-item-name").value.trim(),
+          quantity: $("edit-item-qty").value.trim(),
+          category: $("edit-item-category").value
+        }).eq("id", id);
+        if (error) toast(error.message);
+        else {
+          hideModal("edit-item-modal");
+          toast("Item updated");
+        }
+      });
+      $("manage-categories").addEventListener("click", async () => {
+        await loadCategories();
+        renderCategoryManager();
+        showModal("categories-modal");
+      });
+      $("category-form").addEventListener("submit", async e => {
+        e.preventDefault();
+        const name = $("category-name").value.trim(),
+          emoji = $("category-emoji").value.trim() || "🛒";
+        if (!name) return;
+        const {
+          error
+        } = await db.from("familycart_categories").insert({
+          name,
+          emoji,
+          sort_order: categories.length + 1
+        });
+        if (error) {
+          toast(error.message);
+          return;
+        }
+        $("category-name").value = "";
+        $("category-emoji").value = "🛒";
+        await loadCategories();
+        toast("Category added");
+      });
+      $("category-list").addEventListener("click", async e => {
+        const b = e.target.closest("button[data-cat-action]");
+        if (!b) return;
+        const cat = categories.find(c => c.id === b.dataset.id);
+        if (!cat) return;
+        if (b.dataset.catAction === "edit") {
+          const next = prompt("Edit category name:", cat.name);
+          if (next === null) return;
+          const name = next.trim();
+          if (!name) return;
+          const emoji = prompt("Category emoji (leave blank to keep current):", cat.emoji || "🛒");
+          const {
+            error
+          } = await db.from("familycart_categories").update({
+            name,
+            emoji: (emoji || cat.emoji || "🛒").trim()
+          }).eq("id", cat.id);
+          if (error) {
+            toast(error.message);
+            return;
+          }
+          const {
+            error: itemError
+          } = await db.from("familycart_items").update({
+            category: name
+          }).eq("category", cat.name);
+          if (itemError) toast(itemError.message);
+          else toast("Category updated");
+        } else if (b.dataset.catAction === "delete") {
+          if (!confirm(`Delete "${cat.name}"? Its items will move to Other.`)) return;
+          const {
+            error: moveError
+          } = await db.from("familycart_items").update({
+            category: "Other"
+          }).eq("category", cat.name);
+          if (moveError) {
+            toast(moveError.message);
+            return;
+          }
+          const {
+            error
+          } = await db.from("familycart_categories").delete().eq("id", cat.id);
+          if (error) toast(error.message);
+          else toast("Category deleted");
+        }
+        await loadCategories();
+        await loadItems();
+      });
+      $("reset-month").addEventListener("click", () => showModal("reset-modal"));
+      $("confirm-reset").addEventListener("click", async () => {
+        const {
+          error
+        } = await db.from("familycart_items").update({
+          is_purchased: false,
+          purchased_by: null
+        }).eq("is_purchased", true);
+        if (error) toast(error.message);
+        else toast("New month started — all items unchecked");
+        hideModal("reset-modal");
+        await loadItems();
+      });
+      $("profile-button").addEventListener("click", () => {
+        $("name-input").value = userName;
+        showModal("profile-modal");
+      });
+      $("profile-form").addEventListener("submit", e => {
+        e.preventDefault();
+        userName = $("name-input").value.trim();
+        if (!userName) return;
+        localStorage.setItem("familycart_name", userName);
+        updateProfile();
+        hideModal("profile-modal");
+        toast("Name saved");
+      });
+      async function copyListLink() {
+        const link = location.origin + location.pathname;
+        try {
+          await navigator.clipboard.writeText(link);
+          toast("Shared list link copied");
+        } catch {
+          const t = document.createElement("textarea");
+          t.value = link;
+          document.body.appendChild(t);
+          t.select();
+          document.execCommand("copy");
+          t.remove();
+          toast("Shared list link copied");
+        }
+      }
+      $("share-button").addEventListener("click", copyListLink);
+      $("copy-link").addEventListener("click", copyListLink);
+      document.querySelectorAll(".close").forEach(b => b.addEventListener("click", () => ["profile-modal",
+        "edit-item-modal", "categories-modal", "reset-modal"
+      ].forEach(hideModal)));
+      ["profile-modal", "edit-item-modal", "categories-modal", "reset-modal"].forEach(id => $(id).addEventListener(
+        "click", e => {
+          if (e.target.id === id) hideModal(id);
+        }));
+      updateProfile();
+      init().catch(err => {
+        console.error(err);
+        setStatus("Connection failed");
+        $("loading").innerHTML =
+          `<div class="font-bold text-rose-700">Could not connect</div><p class="mt-2 text-sm">${escapeHTML(err.message||"Unknown error")}</p><p class="mt-2 text-xs text-slate-500">Check your Supabase URL/key and run the new single-list SQL setup.</p>`;
+      });
+    </script>
     <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .catch(error => console.error("FamilyCart service worker registration failed:", error));
-  });
-}
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(err =>
+          console.error("Service worker:", err)));
+      }
     </script>
   </body>
 </html>
